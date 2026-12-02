@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Medicine Stock</title>
+<style>
+:root{--bg:#f3f6f5;--surface:#fff;--ink:#14302c;--muted:#5d7571;--line:#d5e0dd;--brand:#0f6b5c;--ok:#1b7f4b;--okbg:#dff3e7;--low:#8a5a00;--lowbg:#fdecc4;--out:#a32424;--outbg:#fadcdc;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1b19;--surface:#172a27;--ink:#e3f0ed;--muted:#92aba6;--line:#2a423e;--brand:#4cc2ac;--ok:#7bd9a2;--okbg:#17402c;--low:#f2c862;--lowbg:#443612;--out:#f19a9a;--outbg:#4a2020;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1b19;--surface:#172a27;--ink:#e3f0ed;--muted:#92aba6;--line:#2a423e;--brand:#4cc2ac;--ok:#7bd9a2;--okbg:#17402c;--low:#f2c862;--lowbg:#443612;--out:#f19a9a;--outbg:#4a2020;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Public Sans",system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.7rem;margin:0 0 2px;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0 0 20px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:18px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.stat b{display:block;font-size:1.6rem;line-height:1.1}
+.stat span{color:var(--muted);font-size:.9rem}
+.stat.on{outline:2px solid var(--brand)}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+input,select,button{font:inherit;color:inherit}
+input,select{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:9px 10px;min-width:0}
+.bar input{flex:1 1 220px}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.btn{background:var(--brand);color:#fff;border:0;border-radius:6px;padding:9px 16px;font-weight:700}
+:root[data-theme="dark"] .btn{color:#06201b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn{color:#06201b}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px}
+.panel form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}
+.panel label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:var(--muted)}
+.wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:8px}
+table{width:100%;border-collapse:collapse;min-width:640px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:.85rem;color:var(--muted);font-weight:500}
+tr:last-child td{border-bottom:0}
+.name{font-weight:700}
+.cat{color:var(--muted);font-size:.85rem}
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:.85rem;font-weight:700}
+.available{background:var(--okbg);color:var(--ok)}
+.low{background:var(--lowbg);color:var(--low)}
+.out{background:var(--outbg);color:var(--out)}
+.qty{display:inline-flex;align-items:center;gap:6px}
+.qty button{width:28px;height:28px;border:1px solid var(--line);background:var(--bg);border-radius:6px;font-weight:700}
+.qty span{min-width:34px;text-align:center;font-weight:700}
+.del{background:none;border:0;color:var(--out);padding:4px 8px}
+.exp{color:var(--out);font-weight:700}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+.top{display:flex;justify-content:space-between;align-items:start;gap:10px}
+.theme{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+.viewer .adminonly{display:none}
+.login{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}
+.login[hidden]{display:none}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:24px;width:100%;max-width:380px}
+.card h2{margin:0 0 4px;font-size:1.4rem}
+.card p{color:var(--muted);margin:0 0 16px}
+.card label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:var(--muted);margin-bottom:10px}
+.card .btn{width:100%}
+.ghost{width:100%;margin-top:10px;background:none;border:1px solid var(--line);border-radius:6px;padding:9px 16px}
+.err{color:var(--out);font-size:.9rem;min-height:1.3em;margin:0 0 6px}
+.acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.who{font-size:.85rem;font-weight:700;background:var(--okbg);color:var(--ok);padding:4px 10px;border-radius:99px}
+:root{--g-a:#0b6e63;--g-b:#12a58f;--g-c:#2f80ed}
+body{background:radial-gradient(900px 500px at 8% -5%,rgba(18,165,143,.22),transparent 60%),radial-gradient(800px 500px at 100% 0,rgba(47,128,237,.18),transparent 55%),var(--bg);background-attachment:fixed;transition:background-color .4s,color .4s}
+main{position:relative;z-index:1}
+.bgcaps{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.bgcaps i{position:absolute;width:74px;height:30px;border-radius:99px;background:linear-gradient(90deg,var(--g-b) 50%,#fff 50%);box-shadow:inset 0 -4px 6px rgba(0,0,0,.12),0 6px 18px rgba(18,165,143,.25);opacity:.32;transform:rotate(var(--r));animation:float 14s ease-in-out infinite}
+.bgcaps i:nth-child(1){left:5%;top:72%;--r:-35deg}
+.bgcaps i:nth-child(2){right:7%;top:22%;--r:40deg;animation-delay:-4s;background:linear-gradient(90deg,var(--g-c) 50%,#fff 50%)}
+.bgcaps i:nth-child(3){right:16%;top:78%;--r:-15deg;animation-delay:-8s;background:linear-gradient(90deg,#f5a524 50%,#fff 50%)}
+.bgcaps i:nth-child(4){left:12%;top:30%;--r:60deg;animation-delay:-11s;width:54px;height:22px}
+@keyframes float{50%{transform:translateY(-44px) rotate(calc(var(--r) + 28deg))}}
+.top{position:relative;overflow:hidden;align-items:center;padding:24px;border-radius:22px;margin-bottom:22px;background:linear-gradient(120deg,var(--g-a),var(--g-b) 50%,var(--g-c));box-shadow:0 18px 40px -14px rgba(11,110,99,.55);color:#fff}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:48px;opacity:.28;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='48' viewBox='0 0 240 48'%3E%3Cpath d='M0 24h70l8-14 10 30 10-34 8 18h124' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E") repeat-x;animation:ecg 7s linear infinite;pointer-events:none}
+@keyframes ecg{to{background-position:-240px 0}}
+.top>*{position:relative;z-index:1}
+.top h1{color:#fff;font-weight:800;font-size:clamp(1.6rem,4vw,2.3rem);display:flex;align-items:center;gap:12px}
+.top .sub{color:rgba(255,255,255,.88);margin:6px 0 0}
+.logo{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:14px;font-size:1.3rem;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);animation:beat 2.6s ease-in-out infinite}
+@keyframes beat{0%,36%,100%{transform:scale(1)}12%{transform:scale(1.14)}24%{transform:scale(1.04)}}
+.top .theme{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.38);backdrop-filter:blur(6px);transition:background .2s,transform .2s}
+.top .theme:hover{background:rgba(255,255,255,.3);transform:translateY(-1px)}
+.top .who{background:#fff;color:var(--g-a)}
+.stat{position:relative;overflow:hidden;padding:16px 14px 14px 66px;border-radius:16px;transition:transform .25s,box-shadow .25s}
+.stat::before{position:absolute;left:14px;top:50%;width:40px;height:40px;margin-top:-20px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;box-shadow:0 6px 14px -4px rgba(0,0,0,.35)}
+.k-all::before{content:"✚";background:linear-gradient(135deg,#2f80ed,#12a58f)}
+.k-available::before{content:"✓";background:linear-gradient(135deg,#1b9e5c,#6ee7a8)}
+.k-low::before{content:"!";background:linear-gradient(135deg,#f59e0b,#fcd34d)}
+.k-out::before{content:"✕";background:linear-gradient(135deg,#d93a3a,#ff8a80)}
+.stat:hover{transform:translateY(-4px);box-shadow:0 14px 26px -14px rgba(11,110,99,.5)}
+.stat.on{outline:0;border-color:var(--g-b);box-shadow:0 0 0 3px color-mix(in srgb,var(--g-b) 35%,transparent)}
+.btn{background:linear-gradient(120deg,var(--g-a),var(--g-b) 60%,var(--g-c));color:#fff!important;box-shadow:0 8px 18px -6px rgba(18,165,143,.55);transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:none}
+input,select{transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus{border-color:var(--g-b);outline:0;box-shadow:0 0 0 3px color-mix(in srgb,var(--g-b) 28%,transparent)}
+.panel{border-radius:16px}
+.panel:not([hidden]){animation:drop .32s ease}
+@keyframes drop{from{opacity:0;transform:translateY(-10px)}}
+.wrap{border-radius:16px;box-shadow:0 14px 34px -18px rgba(11,110,99,.45)}
+th{background:color-mix(in srgb,var(--g-b) 10%,var(--surface))}
+tbody tr{transition:background .2s}
+tbody tr:hover{background:color-mix(in srgb,var(--g-b) 9%,transparent)}
+.anim tr{animation:rise .45s both;animation-delay:var(--d,0ms)}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+.badge{display:inline-flex;align-items:center;gap:6px}
+.badge::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.badge.out::before{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.3;transform:scale(1.6)}}
+.meter{height:6px;max-width:180px;margin-top:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;border-radius:99px;transition:width .5s ease}
+.m-available i{background:linear-gradient(90deg,#1b9e5c,#6ee7a8)}
+.m-low i{background:linear-gradient(90deg,#f59e0b,#fcd34d)}
+.m-out i{background:#e5534b}
+.qty button{transition:transform .15s,background .2s}
+.qty button:hover{transform:scale(1.15);background:var(--okbg)}
+.del{transition:background .2s;border-radius:6px}
+.del:hover{background:var(--outbg)}
+.login{background:radial-gradient(600px 400px at 15% 10%,rgba(255,255,255,.2),transparent 60%),linear-gradient(135deg,var(--g-a),var(--g-b) 55%,var(--g-c))}
+.card{border-radius:20px;box-shadow:0 30px 70px -20px rgba(0,0,0,.45);animation:pop .55s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes pop{from{opacity:0;transform:scale(.92) translateY(14px)}}
+.card h2::before{content:"✚";display:grid;place-items:center;width:46px;height:46px;margin-bottom:12px;border-radius:14px;color:#fff;font-size:1.3rem;background:linear-gradient(135deg,var(--g-a),var(--g-c));animation:beat 2.6s ease-in-out infinite}
+.ghost{transition:background .2s,transform .2s}
+.ghost:hover{background:var(--bg);transform:translateY(-1px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.sec{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:9px 14px;font-weight:700;transition:transform .2s,background .2s}
+.sec:hover{transform:translateY(-2px);background:var(--okbg)}
+</style>
+</head>
+<body>
+<div class="login" id="login" hidden>
+  <div class="card">
+    <h2>Medicine stock</h2>
+    <p>Log in as admin to edit stock, or view the list without editing.</p>
+    <form id="lform">
+      <label>Admin password<input id="lp" type="password" autocomplete="current-password"></label>
+      <p class="err" id="lerr" role="alert"></p>
+      <button class="btn" type="submit">Log in as admin</button>
+    </form>
+    <button class="ghost" id="viewer" type="button">View stock only</button>
+  </div>
+</div>
+<div class="bgcaps" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<main>
+  <div class="top">
+    <div><h1><span class="logo">✚</span>Medicine stock</h1><p class="sub">See what’s on the shelf and what needs restocking.</p></div>
+    <div class="acts"><span class="who" id="who"></span><button class="theme" id="logout" type="button">Log out</button><button class="theme" id="theme" type="button">Dark mode</button></div>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="bar">
+    <input id="q" type="search" placeholder="Search medicine or category" aria-label="Search medicines">
+    <select id="cat" aria-label="Filter by category"></select>
+    <button class="btn adminonly" id="toggle" type="button">Add medicine</button>
+    <button class="sec adminonly" id="exp" type="button">Export file</button>
+    <button class="sec adminonly" id="impbtn" type="button">Import file</button>
+    <input id="imp" type="file" accept=".json,application/json" hidden>
+  </div>
+
+  <div class="panel adminonly" id="panel" hidden>
+    <form id="form">
+      <label>Medicine name<input id="fn" required maxlength="60"></label>
+      <label>Category<input id="fc" required maxlength="40" placeholder="e.g. Antibiotic"></label>
+      <label>Quantity<input id="fq" type="number" min="0" required value="0"></label>
+      <label>Low-stock level<input id="fm" type="number" min="0" required value="10"></label>
+      <label>Expiry date<input id="fe" type="date"></label>
+      <button class="btn" type="submit">Save medicine</button>
+    </form>
+  </div>
+
+  <div class="wrap">
+    <table>
+      <thead><tr><th>Medicine</th><th>Status</th><th>Quantity</th><th>Low-stock level</th><th>Expiry</th><th class="adminonly"></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="empty" id="empty" hidden>No medicines match. Change the search or add a new medicine.</div>
+  </div>
+</main>
+
+<script>
+const KEY="medstock.v1";
+const seed=[
+ {id:1,name:"Paracetamol 500 mg",cat:"Pain relief",qty:240,min:50,exp:"2027-08-01"},
+ {id:2,name:"Ibuprofen 400 mg",cat:"Pain relief",qty:18,min:40,exp:"2027-03-15"},
+ {id:3,name:"Amoxicillin 500 mg",cat:"Antibiotic",qty:0,min:30,exp:"2027-01-20"},
+ {id:4,name:"Cetirizine 10 mg",cat:"Allergy",qty:75,min:25,exp:"2028-02-10"},
+ {id:5,name:"Oral rehydration salts",cat:"Rehydration",qty:12,min:20,exp:"2027-11-30"},
+ {id:6,name:"Salbutamol inhaler",cat:"Respiratory",qty:9,min:5,exp:"2026-12-05"}
+];
+let items=load(),filter="all",animNext=true;
+function load(){try{const r=localStorage.getItem(KEY);if(r){const p=JSON.parse(r);if(Array.isArray(p))return p}}catch(e){}return seed.slice()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function status(i){return i.qty<=0?"out":i.qty<=i.min?"low":"available"}
+const label={available:"Available",low:"Low stock",out:"Out of stock"};
+function soon(d){if(!d)return false;return (new Date(d)-new Date())/864e5<=30}
+function render(){
+  const q=$("q").value.trim().toLowerCase(),c=$("cat").value;
+  const counts={all:items.length,available:0,low:0,out:0};
+  items.forEach(i=>counts[status(i)]++);
+  const defs=[["all","All medicines"],["available","Available"],["low","Low stock"],["out","Out of stock"]];
+  $("stats").innerHTML=defs.map(([k,t])=>`<button class="stat k-${k} ${filter===k?"on":""}" data-f="${k}" type="button"><b>${counts[k]}</b><span>${t}</span></button>`).join("");
+  const cats=[...new Set(items.map(i=>i.cat))].sort();
+  const cur=$("cat").value;
+  $("cat").innerHTML='<option value="">All categories</option>'+cats.map(x=>`<option ${x===cur?"selected":""}>${esc(x)}</option>`).join("");
+  const list=items.filter(i=>(filter==="all"||status(i)===filter)&&(!c||i.cat===c)&&(!q||(i.name+" "+i.cat).toLowerCase().includes(q)));
+  $("rows").innerHTML=list.map((i,n)=>{const s=status(i);return `<tr style="--d:${n*40}ms">
+    <td><div class="name">${esc(i.name)}</div><div class="cat">${esc(i.cat)}</div><div class="meter m-${s}"><i style="width:${Math.min(100,Math.round(i.qty/Math.max(1,i.min*3)*100))}%"></i></div></td>
+    <td><span class="badge ${s}">${label[s]}</span></td>
+    <td><span class="qty"><button type="button" class="adminonly" data-a="dec" data-id="${i.id}" aria-label="Remove one ${esc(i.name)}">−</button><span>${i.qty}</span><button type="button" class="adminonly" data-a="inc" data-id="${i.id}" aria-label="Add one ${esc(i.name)}">+</button></span></td>
+    <td>${i.min}</td>
+    <td class="${soon(i.exp)?"exp":""}">${i.exp?esc(i.exp):"—"}${soon(i.exp)?" (soon)":""}</td>
+    <td class="adminonly"><button class="del" type="button" data-a="del" data-id="${i.id}">Delete</button></td></tr>`}).join("");
+  $("empty").hidden=list.length>0;
+  $("rows").classList.toggle("anim",animNext);animNext=false;
+}
+$("stats").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(b){filter=b.dataset.f;animNext=true;render()}});
+$("rows").addEventListener("click",e=>{
+  const b=e.target.closest("[data-a]");if(!b||role!=="admin")return;
+  const id=+b.dataset.id,it=items.find(x=>x.id===id);if(!it)return;
+  if(b.dataset.a==="inc")it.qty++;
+  if(b.dataset.a==="dec")it.qty=Math.max(0,it.qty-1);
+  if(b.dataset.a==="del"){if(!confirm("Delete "+it.name+"?"))return;items=items.filter(x=>x.id!==id)}
+  save();render();
+});
+$("q").addEventListener("input",()=>{animNext=true;render()});
+$("cat").addEventListener("change",()=>{animNext=true;render()});
+$("toggle").addEventListener("click",()=>{const p=$("panel");p.hidden=!p.hidden;if(!p.hidden)$("fn").focus()});
+$("form").addEventListener("submit",e=>{
+  e.preventDefault();
+  if(role!=="admin")return;items.push({id:Date.now(),name:$("fn").value.trim(),cat:$("fc").value.trim(),qty:Math.max(0,+$("fq").value||0),min:Math.max(0,+$("fm").value||0),exp:$("fe").value});
+  save();e.target.reset();$("fq").value=0;$("fm").value=10;$("panel").hidden=true;render();
+});
+$("theme").addEventListener("click",()=>{
+  const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;
+  r.dataset.theme=dark?"light":"dark";$("theme").textContent=dark?"Dark mode":"Light mode";
+});
+if(matchMedia("(prefers-color-scheme:dark)").matches)$("theme").textContent="Light mode";
+const ADMIN_PASS="admin123";
+let role=null;
+try{role=sessionStorage.getItem("medstock.role")}catch(e){}
+function setRole(r){role=r;try{if(r)sessionStorage.setItem("medstock.role",r);else sessionStorage.removeItem("medstock.role")}catch(e){}applyRole()}
+function applyRole(){
+  document.body.classList.toggle("viewer",role!=="admin");
+  $("login").hidden=!!role;
+  $("logout").hidden=!role;
+  $("who").hidden=!role;
+  $("who").textContent=role==="admin"?"Admin":"Viewer";
+  if(role!=="admin")$("panel").hidden=true;
+  if(!role){$("lp").value="";$("lerr").textContent=""}
+}
+$("lform").addEventListener("submit",e=>{
+  e.preventDefault();
+  if($("lp").value===ADMIN_PASS)setRole("admin");
+  else{$("lerr").textContent="Wrong password. Try again or view stock only.";$("lp").select()}
+});
+$("viewer").addEventListener("click",()=>setRole("user"));
+$("logout").addEventListener("click",()=>setRole(null));
+async function saveFile(name,text){
+  let dl=null;
+  try{dl=window.claude?await claude.use("downloads"):null}catch(e){}
+  if(dl){try{await dl.save({filename:name,data:text})}catch(e){if(!e||e.code!=="declined")alert("Could not save the file here. Open the page in a browser and try again.")}return}
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"application/json"}));a.download=name;document.body.appendChild(a);a.click();a.remove();
+}
+$("exp").addEventListener("click",()=>{if(role!=="admin")return;saveFile("medicine-stock-"+new Date().toISOString().slice(0,10)+".json",JSON.stringify({app:"medicine-stock",items},null,2))});
+$("impbtn").addEventListener("click",()=>{if(role==="admin")$("imp").click()});
+$("imp").addEventListener("change",e=>{
+  const f=e.target.files[0];e.target.value="";
+  if(!f||role!=="admin")return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const d=JSON.parse(r.result),arr=Array.isArray(d)?d:d.items;
+      if(!Array.isArray(arr))throw 0;
+      const clean=arr.filter(x=>x&&typeof x.name==="string"&&x.name.trim()).map((x,n)=>({id:Date.now()+n,name:String(x.name).slice(0,60),cat:String(x.cat||"General").slice(0,40),qty:Math.max(0,Math.floor(+x.qty)||0),min:Math.max(0,Math.floor(+x.min)||0),exp:/^\d{4}-\d{2}-\d{2}$/.test(x.exp)?x.exp:""}));
+      if(!clean.length)throw 0;
+      if(!confirm("Replace the current list with "+clean.length+" medicines from this file?"))return;
+      items=clean;save();animNext=true;render();
+    }catch(err){alert("That file isn’t a valid medicine stock file.")}
+  };
+  r.readAsText(f);
+});
+applyRole();
+render();
+</script>
+</body>
+</html>
